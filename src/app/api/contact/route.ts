@@ -12,10 +12,50 @@ type ContactRequestBody = {
 };
 
 /**
- * Valida que el texto recibido tenga contenido real.
+ * Longitud máxima permitida por campo del formulario.
  */
-function isValidText(value: unknown) {
-  return typeof value === "string" && value.trim().length > 0;
+const MAX_LENGTHS = {
+  name: 120,
+  email: 160,
+  service: 80,
+  message: 4000,
+} as const;
+
+/**
+ * Valida que el texto recibido tenga contenido real y una longitud razonable.
+ */
+function isValidText(value: unknown, maxLength: number) {
+  return (
+    typeof value === "string" &&
+    value.trim().length > 0 &&
+    value.trim().length <= maxLength
+  );
+}
+
+/**
+ * Valida el formato general de una dirección de correo.
+ */
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
+/**
+ * Escapa caracteres especiales para evitar inyección de HTML en el correo.
+ */
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+/**
+ * Elimina saltos de línea para que no se puedan inyectar cabeceras de correo.
+ */
+function sanitizeHeader(value: string) {
+  return value.replace(/[\r\n]+/g, " ").trim();
 }
 
 /**
@@ -26,16 +66,28 @@ export async function POST(request: Request) {
     const body = (await request.json()) as ContactRequestBody;
 
     if (
-      !isValidText(body.name) ||
-      !isValidText(body.email) ||
-      !isValidText(body.service) ||
-      !isValidText(body.message)
+      !isValidText(body.name, MAX_LENGTHS.name) ||
+      !isValidText(body.email, MAX_LENGTHS.email) ||
+      !isValidText(body.service, MAX_LENGTHS.service) ||
+      !isValidText(body.message, MAX_LENGTHS.message)
     ) {
       return NextResponse.json(
-        { message: "Todos los campos son obligatorios." },
+        { message: "Revisa los campos del formulario." },
         { status: 400 }
       );
     }
+
+    if (!isValidEmail(body.email)) {
+      return NextResponse.json(
+        { message: "El correo indicado no es válido." },
+        { status: 400 }
+      );
+    }
+
+    const name = sanitizeHeader(body.name);
+    const email = sanitizeHeader(body.email);
+    const service = sanitizeHeader(body.service);
+    const message = body.message.trim();
 
     const smtpHost = process.env.SMTP_HOST;
     const smtpPort = Number(process.env.SMTP_PORT);
@@ -44,7 +96,14 @@ export async function POST(request: Request) {
     const smtpPass = process.env.SMTP_PASS;
     const contactToEmail = process.env.CONTACT_TO_EMAIL;
 
-    if (!smtpHost || !smtpPort || !smtpUser || !smtpPass || !contactToEmail) {
+    if (
+      !smtpHost ||
+      !Number.isFinite(smtpPort) ||
+      smtpPort <= 0 ||
+      !smtpUser ||
+      !smtpPass ||
+      !contactToEmail
+    ) {
       return NextResponse.json(
         { message: "Configuración SMTP incompleta." },
         { status: 500 }
@@ -64,35 +123,35 @@ export async function POST(request: Request) {
     await transporter.sendMail({
       from: `"GuaTek Web" <${smtpUser}>`,
       to: contactToEmail,
-      replyTo: body.email,
-      subject: `Nueva consulta web - ${body.service}`,
+      replyTo: email,
+      subject: `Nueva consulta web - ${service}`,
       text: `
 Nueva consulta desde guatekgt.com
 
 Nombre:
-${body.name}
+${name}
 
 Correo:
-${body.email}
+${email}
 
 Servicio de interés:
-${body.service}
+${service}
 
 Mensaje:
-${body.message}
+${message}
       `,
       html: `
         <div style="font-family: Arial, sans-serif; color: #0f172a;">
           <h2>Nueva consulta desde guatekgt.com</h2>
 
-          <p><strong>Nombre:</strong> ${body.name}</p>
-          <p><strong>Correo:</strong> ${body.email}</p>
-          <p><strong>Servicio de interés:</strong> ${body.service}</p>
+          <p><strong>Nombre:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Correo:</strong> ${escapeHtml(email)}</p>
+          <p><strong>Servicio de interés:</strong> ${escapeHtml(service)}</p>
 
           <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
 
           <p><strong>Mensaje:</strong></p>
-          <p>${body.message.replace(/\n/g, "<br />")}</p>
+          <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
         </div>
       `,
     });

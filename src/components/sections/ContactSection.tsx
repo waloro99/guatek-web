@@ -23,6 +23,36 @@ export function ContactSection() {
     "idle"
   );
 
+  const [isEmailCopied, setIsEmailCopied] = useState(false);
+
+  /**
+   * Copia el correo de ventas al portapapeles del visitante.
+   */
+  async function handleCopyEmail() {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(siteConfig.email);
+      } else {
+        // Respaldo para navegadores sin API de portapapeles.
+        const helper = document.createElement("textarea");
+        helper.value = siteConfig.email;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand("copy");
+        document.body.removeChild(helper);
+      }
+
+      setIsEmailCopied(true);
+      window.setTimeout(() => setIsEmailCopied(false), 2000);
+    } catch {
+      setIsEmailCopied(false);
+    }
+  }
+
   const contactOptions = [
     {
       title: "Quiero una página web",
@@ -167,9 +197,61 @@ export function ContactSection() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
                 Correo de ventas
               </p>
-              <p className="mt-2 text-lg font-bold text-white">
-                {siteConfig.email}
-              </p>
+
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className="text-lg font-bold text-white transition hover:text-cyan-200"
+                >
+                  {siteConfig.email}
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label={`Copiar el correo ${siteConfig.email}`}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white transition duration-300 hover:border-white/45 hover:bg-white/20"
+                >
+                  {isEmailCopied ? (
+                    <>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4 text-emerald-300"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                      ¡Copiado!
+                    </>
+                  ) : (
+                    <>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4"
+                      >
+                        <rect x="9" y="9" width="12" height="12" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      Copiar
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <span aria-live="polite" className="sr-only">
+                {isEmailCopied ? "Correo copiado al portapapeles" : ""}
+              </span>
             </div>
           </div>
 

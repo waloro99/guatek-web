@@ -88,7 +88,7 @@ export function HeroSection() {
         <div className="relative hidden min-h-[620px] lg:block">
           {/* Figura central */}
           <div className="absolute left-[58%] top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-[56px] bg-gradient-to-br from-blue-400 via-blue-600 to-violet-700 shadow-2xl shadow-blue-500/30">
-            <div className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 bg-white/95 shadow-inner" />
+            <div className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-white/95 shadow-inner" />
           </div>
 
           {/* Tarjetas flotantes */}

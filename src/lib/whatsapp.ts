@@ -19,3 +19,16 @@ export function getServiceWhatsAppUrl(serviceName: string) {
 
   return `https://wa.me/${siteConfig.whatsapp}?text=${message}`;
 }
+
+/**
+ * Construye una URL de WhatsApp con mensaje específico por producto en venta.
+ */
+export function getProductWhatsAppUrl(productName: string, price?: string) {
+  const priceText = price ? ` (${price})` : "";
+
+  const message = encodeURIComponent(
+    `Hola GuaTek, me interesa la ${productName}${priceText}. ¿Sigue disponible?`
+  );
+
+  return `https://wa.me/${siteConfig.whatsapp}?text=${message}`;
+}

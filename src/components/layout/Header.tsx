@@ -24,7 +24,7 @@ export function Header() {
   return (
     <header className="fixed left-0 top-0 z-50 w-full pt-4">
       <Container>
-        <div className="relative rounded-full border border-slate-200/80 bg-white/90 px-5 shadow-lg shadow-slate-200/70 backdrop-blur-xl">
+        <div className="relative rounded-full border border-slate-200/80 bg-white/90 px-3 shadow-lg shadow-slate-200/70 backdrop-blur-xl sm:px-5">
           {/* Barra principal */}
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Marca principal */}
@@ -45,12 +45,12 @@ export function Header() {
             </a>
 
             {/* Navegación desktop */}
-            <nav className="hidden items-center gap-8 lg:flex">
+            <nav className="hidden items-center gap-5 xl:flex">
               {navigationItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                  className="whitespace-nowrap text-sm font-medium text-slate-600 transition hover:text-blue-600"
                 >
                   {item.label}
                 </a>
@@ -67,9 +67,10 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => setIsMenuOpen((current) => !current)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 shadow-sm transition hover:bg-slate-50 lg:hidden"
-                aria-label="Abrir menú"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 shadow-sm transition hover:bg-slate-50 xl:hidden"
+                aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
                 aria-expanded={isMenuOpen}
+                aria-controls="menu-movil"
               >
                 <span className="relative h-5 w-5">
                   <span
@@ -94,9 +95,10 @@ export function Header() {
 
           {/* Menú móvil */}
             <div
-            className={`absolute left-0 right-0 top-[76px] overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/95 shadow-xl shadow-slate-300/60 backdrop-blur-xl transition-all duration-300 lg:hidden ${
+            id="menu-movil"
+            className={`absolute left-0 right-0 top-[76px] overflow-y-auto overscroll-contain rounded-[1.75rem] border border-slate-200/80 bg-white/95 shadow-xl shadow-slate-300/60 backdrop-blur-xl transition-all duration-300 xl:hidden ${
                 isMenuOpen
-                ? "max-h-[520px] translate-y-0 opacity-100"
+                ? "max-h-[70vh] translate-y-0 opacity-100"
                 : "pointer-events-none max-h-0 -translate-y-2 opacity-0"
             }`}
             >

@@ -20,12 +20,20 @@ export const navigationItems = [
     href: "#proyectos",
   },
   {
+    label: "E-commerce",
+    href: "#ecommerce",
+  },
+  {
     label: "Dashboards",
     href: "#dashboards",
   },
   {
     label: "Sobre GuaTek",
     href: "#sobre-guatek",
+  },
+  {
+    label: "Equipos",
+    href: "#equipos",
   },
   {
     label: "Contacto",
