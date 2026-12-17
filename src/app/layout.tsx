@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { giftrank } from "@/constants/giftrank";
 import { siteConfig } from "@/constants/site";
 
 /**
@@ -29,6 +30,9 @@ export const metadata: Metadata = {
     "sistemas a medida Guatemala",
     "soluciones tecnológicas Guatemala",
     "laptops Guatemala",
+    "GiftRank",
+    "GiftRank GuaTek",
+    "app de regalos Guatemala",
   ],
   authors: [{ name: "GuaTek" }],
   creator: "GuaTek",
@@ -74,9 +78,10 @@ export const viewport: Viewport = {
 /**
  * Datos estructurados para buscadores (Organization + servicios ofrecidos).
  */
-const structuredData = {
+const organizationData = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
+  "@id": `${siteConfig.url}/#organizacion`,
   name: siteConfig.name,
   url: siteConfig.url,
   image: `${siteConfig.url}/og-guatek.png`,
@@ -94,6 +99,10 @@ const structuredData = {
     addressCountry: "GT",
   },
   sameAs: [siteConfig.socials.facebook, siteConfig.socials.instagram],
+  owns: {
+    "@type": "SoftwareApplication",
+    "@id": `${giftrank.url}#app`,
+  },
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Servicios de GuaTek",
@@ -115,6 +124,31 @@ const structuredData = {
 };
 
 /**
+ * Datos estructurados de GiftRank, declarando a GuaTek como su creador.
+ */
+const applicationData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": `${giftrank.url}#app`,
+  name: giftrank.name,
+  url: giftrank.url,
+  applicationCategory: "LifestyleApplication",
+  operatingSystem: "Web",
+  inLanguage: "es-GT",
+  description: giftrank.description,
+  author: { "@id": `${siteConfig.url}/#organizacion` },
+  creator: { "@id": `${siteConfig.url}/#organizacion` },
+  publisher: { "@id": `${siteConfig.url}/#organizacion` },
+  provider: { "@id": `${siteConfig.url}/#organizacion` },
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "GTQ",
+  },
+};
+
+/**
  * Layout raíz de la aplicación.
  */
 export default function RootLayout({
@@ -129,7 +163,12 @@ export default function RootLayout({
 
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationData) }}
+        />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationData) }}
         />
       </body>
     </html>

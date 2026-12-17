@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { giftrank } from "@/constants/giftrank";
 import { navigationItems } from "@/constants/navigation";
 import { siteConfig } from "@/constants/site";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
@@ -29,8 +30,8 @@ export function Footer() {
     ];
 
   const navigationColumns = [
-    navigationItems.slice(0, 4),
-    navigationItems.slice(4),
+    navigationItems.slice(0, 5),
+    navigationItems.slice(5),
   ];
 
   return (
@@ -49,6 +50,24 @@ export function Footer() {
               personales que buscan mejorar procesos, presencia digital y toma
               de decisiones.
             </p>
+
+            {/* Producto propio */}
+            <a
+              href={giftrank.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex max-w-sm flex-col gap-1 rounded-2xl border border-white/12 bg-white/5 p-4 transition duration-300 hover:border-emerald-300/40 hover:bg-white/10"
+            >
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300">
+                Aplicación propia
+              </span>
+              <span className="text-sm font-bold text-white">
+                {giftrank.name} ↗
+              </span>
+              <span className="text-xs leading-5 text-white/60">
+                {giftrank.tagline} Creada y mantenida por GuaTek.
+              </span>
+            </a>
           </div>
 
           {/* Navegación */}

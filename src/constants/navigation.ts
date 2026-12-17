@@ -8,6 +8,10 @@ export const navigationItems = [
     href: "#inicio",
   },
   {
+    label: "GiftRank",
+    href: "#giftrank",
+  },
+  {
     label: "Servicios",
     href: "#servicios",
   },

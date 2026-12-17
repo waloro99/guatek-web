@@ -6,6 +6,7 @@ import { ContactSection } from "@/components/sections/ContactSection";
 import { DashboardsSection } from "@/components/sections/DashboardsSection";
 import { EcommerceSection } from "@/components/sections/EcommerceSection";
 import { EquipmentSection } from "@/components/sections/EquipmentSection";
+import { GiftrankSection } from "@/components/sections/GiftrankSection";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { ProcessSection } from "@/components/sections/ProcessSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
@@ -21,6 +22,7 @@ export default function HomePage() {
 
       <main>
         <HeroSection />
+        <GiftrankSection />
         <ServicesSection />
         <ProcessSection />
         <ProjectsSection />
